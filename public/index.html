@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>珊瑚礁钙化与白化模拟</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a3a4a 0%, #0d1f2a 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            background: linear-gradient(90deg, #4ecdc4, #44a08d, #093637);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(78, 205, 196, 0.3);
+        }
+
+        .subtitle {
+            color: #88c9c5;
+            margin-top: 10px;
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 25px;
+        }
+
+        .canvas-section {
+            background: linear-gradient(180deg, #1e4d5c 0%, #0a2530 100%);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        #coralCanvas {
+            width: 100%;
+            height: 500px;
+            border-radius: 10px;
+            background: linear-gradient(180deg, #006994 0%, #003366 50%, #001a33 100%);
+            display: block;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #88c9c5;
+            margin-top: 5px;
+        }
+
+        .control-panel {
+            background: linear-gradient(180deg, #1e4d5c 0%, #0a2530 100%);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .control-panel h2 {
+            color: #4ecdc4;
+            margin-bottom: 25px;
+            font-size: 1.4em;
+            border-bottom: 2px solid #2a6f7a;
+            padding-bottom: 10px;
+        }
+
+        .control-group {
+            margin-bottom: 25px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .control-label span:first-child {
+            font-weight: 600;
+            color: #e0f7f5;
+        }
+
+        .control-value {
+            background: rgba(78, 205, 196, 0.2);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #0a2530;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(78, 205, 196, 0.5);
+            transition: transform 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95em;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(78, 205, 196, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: #fff;
+        }
+
+        .snapshot-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #2a6f7a;
+        }
+
+        .snapshot-section h3 {
+            color: #4ecdc4;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .snapshot-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .snapshot-input input {
+            flex: 1;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 0.9em;
+        }
+
+        .snapshot-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .snapshot-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .snapshot-item:hover {
+            background: rgba(78, 205, 196, 0.2);
+        }
+
+        .snapshot-info {
+            flex: 1;
+        }
+
+        .snapshot-name {
+            font-weight: 600;
+            color: #e0f7f5;
+        }
+
+        .snapshot-time {
+            font-size: 0.8em;
+            color: #88c9c5;
+            margin-top: 3px;
+        }
+
+        .delete-snapshot {
+            background: rgba(231, 76, 60, 0.3);
+            border: none;
+            color: #e74c3c;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: all 0.2s;
+        }
+
+        .delete-snapshot:hover {
+            background: #e74c3c;
+            color: #fff;
+        }
+
+        .model-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            font-size: 0.85em;
+            color: #88c9c5;
+            line-height: 1.6;
+        }
+
+        .model-info h4 {
+            color: #4ecdc4;
+            margin-bottom: 10px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .warning {
+            animation: pulse 1.5s infinite;
+            color: #e74c3c !important;
+        }
+
+        .trigger-status {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .trigger-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .trigger-item.normal {
+            background: rgba(78, 205, 196, 0.2);
+            border: 1px solid rgba(78, 205, 196, 0.5);
+        }
+
+        .trigger-item.bleaching {
+            background: rgba(231, 76, 60, 0.2);
+            border: 1px solid rgba(231, 76, 60, 0.5);
+        }
+
+        .trigger-item.acidified {
+            background: rgba(241, 196, 15, 0.2);
+            border: 1px solid rgba(241, 196, 15, 0.5);
+        }
+
+        .trigger-label {
+            font-size: 0.8em;
+            color: #88c9c5;
+            margin-bottom: 4px;
+        }
+
+        .trigger-value {
+            font-weight: bold;
+            font-size: 0.95em;
+        }
+
+        .trigger-value.bleaching {
+            color: #e74c3c;
+        }
+
+        .trigger-value.acidified {
+            color: #f1c40f;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🪸 珊瑚礁钙化与白化模拟</h1>
+            <p class="subtitle">调节海洋参数，观察珊瑚礁生长与白化过程</p>
+        </header>
+
+        <div class="main-content">
+            <div class="canvas-section">
+                <canvas id="coralCanvas"></canvas>
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <div class="stat-value" id="calcRate">0.00</div>
+                        <div class="stat-label">钙化速率 (mm/年)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="bleachLevel">0%</div>
+                        <div class="stat-label">白化程度</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="reefHeight">0</div>
+                        <div class="stat-label">礁体高度 (cm)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="simTime">0</div>
+                        <div class="stat-label">模拟时间 (年)</div>
+                    </div>
+                </div>
+                <div class="trigger-status">
+                    <div class="trigger-item normal" id="bleachTrigger">
+                        <div class="trigger-label">温度状态</div>
+                        <div class="trigger-value" id="bleachState">正常</div>
+                    </div>
+                    <div class="trigger-item normal" id="acidTrigger">
+                        <div class="trigger-label">酸化状态</div>
+                        <div class="trigger-value" id="acidState">正常</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <h2>⚙️ 环境参数控制</h2>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>🌡️ 海水温度</span>
+                        <span class="control-value" id="tempValue">26°C</span>
+                    </div>
+                    <input type="range" id="temperature" min="20" max="34" value="26" step="0.1">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>🧪 pH值</span>
+                        <span class="control-value" id="phValue">8.1</span>
+                    </div>
+                    <input type="range" id="ph" min="7.5" max="8.5" value="8.1" step="0.01">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>💎 碳酸盐浓度</span>
+                        <span class="control-value" id="carbonateValue">2200 μmol/kg</span>
+                    </div>
+                    <input type="range" id="carbonate" min="1500" max="2800" value="2200" step="50">
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="startBtn">▶ 开始模拟</button>
+                    <button class="btn btn-secondary" id="resetBtn">↺ 重置</button>
+                </div>
+
+                <div class="snapshot-section">
+                    <h3>📸 礁体快照</h3>
+                    <div class="snapshot-input">
+                        <input type="text" id="snapshotName" placeholder="输入快照名称...">
+                        <button class="btn btn-primary" id="saveSnapshot" style="flex: none; padding: 10px 15px;">保存</button>
+                    </div>
+                    <div class="snapshot-list" id="snapshotList"></div>
+                </div>
+
+                <div class="model-info">
+                    <h4>📖 模型说明</h4>
+                    <p><strong>钙化速率：</strong>受温度、pH和碳酸盐浓度影响。温度在26-28°C时最佳，偏离则下降。pH和碳酸盐浓度越高，钙化越快。</p>
+                    <p><strong>白化过程：</strong>温度超过30°C时开始白化，超过32°C加速白化。白化导致珊瑚失去共生藻，颜色变浅直至变白。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('coralCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        let params = {
+            temperature: 26,
+            ph: 8.1,
+            carbonate: 2200
+        };
+
+        const SCHMITT_CONFIG = {
+            BLEACHING: {
+                THRESHOLD_ON: 30.2,
+                THRESHOLD_OFF: 29.8,
+                HYSTERESIS: 0.4
+            },
+            ACIDIFICATION: {
+                THRESHOLD_ON: 7.6,
+                THRESHOLD_OFF: 7.8,
+                HYSTERESIS: 0.2
+            }
+        };
+
+        let simulationState = {
+            running: false,
+            time: 0,
+            reefHeight: 0,
+            bleachingLevel: 0,
+            calcificationRate: 0,
+            corals: [],
+            triggerState: {
+                bleachState: 'NORMAL',
+                acidState: 'NORMAL',
+                combinedState: 'NORMAL_NORMAL'
+            },
+            lastTemperature: 26,
+            lastPh: 8.1
+        };
+
+        class Coral {
+            constructor(x, baseY, type) {
+                this.x = x;
+                this.baseY = baseY;
+                this.type = type;
+                this.height = 5 + Math.random() * 10;
+                this.maxHeight = 80 + Math.random() * 40;
+                this.branches = [];
+                this.color = this.getBaseColor();
+                this.health = 1;
+                this.growthRate = 0.3 + Math.random() * 0.4;
+                this.generateBranches();
+            }
+
+            getBaseColor() {
+                const colors = [
+                    { r: 255, g: 107, b: 107 },
+                    { r: 255, g: 159, b: 243 },
+                    { r: 130, g: 255, b: 177 },
+                    { r: 255, g: 234, b: 167 },
+                    { r: 162, g: 210, b: 255 },
+                    { r: 255, g: 186, b: 124 }
+                ];
+                return colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            generateBranches() {
+                const branchCount = Math.floor(Math.random() * 3) + 2;
+                for (let i = 0; i < branchCount; i++) {
+                    this.branches.push({
+                        angle: -60 + Math.random() * 120,
+                        length: 5 + Math.random() * 15,
+                        thickness: 3 + Math.random() * 4
+                    });
+                }
+            }
+
+            grow(rate, bleaching, dt = 1) {
+                const actualRate = rate * this.growthRate * (1 - bleaching * 0.8);
+                if (this.height < this.maxHeight) {
+                    this.height += actualRate * 0.1 * dt;
+                }
+                this.branches.forEach(branch => {
+                    if (branch.length < 40) {
+                        branch.length += actualRate * 0.05 * dt;
+                    }
+                });
+                this.health = Math.max(0.1, 1 - bleaching);
+            }
+
+            draw(ctx, bleachingLevel) {
+                const currentColor = {
+                    r: Math.floor(this.color.r + (255 - this.color.r) * bleachingLevel),
+                    g: Math.floor(this.color.g + (255 - this.color.g) * bleachingLevel),
+                    b: Math.floor(this.color.b + (255 - this.color.b) * bleachingLevel)
+                };
+
+                ctx.save();
+                ctx.translate(this.x, this.baseY);
+
+                const gradient = ctx.createLinearGradient(0, 0, 0, -this.height);
+                gradient.addColorStop(0, `rgb(${currentColor.r * 0.7}, ${currentColor.g * 0.7}, ${currentColor.b * 0.7})`);
+                gradient.addColorStop(1, `rgb(${currentColor.r}, ${currentColor.g}, ${currentColor.b})`);
+
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.moveTo(-8, 0);
+                ctx.quadraticCurveTo(-10, -this.height * 0.5, -5, -this.height);
+                ctx.lineTo(5, -this.height);
+                ctx.quadraticCurveTo(10, -this.height * 0.5, 8, 0);
+                ctx.closePath();
+                ctx.fill();
+
+                this.branches.forEach((branch, index) => {
+                    const branchY = -this.height * (0.4 + index * 0.15);
+                    ctx.save();
+                    ctx.translate(0, branchY);
+                    ctx.rotate(branch.angle * Math.PI / 180);
+
+                    ctx.fillStyle = `rgb(${currentColor.r}, ${currentColor.g}, ${currentColor.b})`;
+                    ctx.beginPath();
+                    ctx.ellipse(branch.length / 2, 0, branch.length / 2, branch.thickness / 2, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
+
+                if (bleachingLevel < 0.7) {
+                    ctx.globalAlpha = 0.6 * (1 - bleachingLevel);
+                    for (let i = 0; i < 5; i++) {
+                        const px = (Math.random() - 0.5) * 12;
+                        const py = -this.height * (0.3 + Math.random() * 0.6);
+                        ctx.fillStyle = '#6BCB77';
+                        ctx.beginPath();
+                        ctx.arc(px, py, 2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.globalAlpha = 1;
+                }
+
+                ctx.restore();
+            }
+        }
+
+        function initCorals() {
+            simulationState.corals = [];
+            const canvasWidth = canvas.getBoundingClientRect().width;
+            const canvasHeight = canvas.getBoundingClientRect().height;
+            const baseY = canvasHeight - 50;
+
+            const coralCount = Math.floor(canvasWidth / 60);
+            for (let i = 0; i < coralCount; i++) {
+                const x = 40 + i * (canvasWidth - 80) / coralCount + (Math.random() - 0.5) * 20;
+                simulationState.corals.push(new Coral(x, baseY, Math.floor(Math.random() * 3)));
+            }
+        }
+
+        function calculateCalcificationRate(envSnapshot) {
+            const { temperature, ph, carbonate } = envSnapshot;
+            
+            if (ph < 7.4) return 0;
+            
+            const tempOptimal = 27;
+            const tempFactor = Math.exp(-Math.pow(temperature - tempOptimal, 2) / 15);
+            
+            const phOptimal = 8.2;
+            const phFactor = Math.max(0, 1 - Math.abs(ph - phOptimal) * 0.8);
+            
+            const carbonateNorm = (carbonate - 1500) / 1300;
+            const carbonateFactor = 0.3 + 0.7 * carbonateNorm;
+            
+            const rate = 15 * tempFactor * phFactor * carbonateFactor;
+            return Math.max(0, rate);
+        }
+
+        function applySchmittTrigger(currentTemp, currentPh, lastState) {
+            const bleachConfig = SCHMITT_CONFIG.BLEACHING;
+            const acidConfig = SCHMITT_CONFIG.ACIDIFICATION;
+            
+            let bleachState = lastState?.bleachState || 'NORMAL';
+            let acidState = lastState?.acidState || 'NORMAL';
+            
+            if (bleachState === 'NORMAL' && currentTemp >= bleachConfig.THRESHOLD_ON) {
+                bleachState = 'BLEACHING';
+            } else if (bleachState === 'BLEACHING' && currentTemp <= bleachConfig.THRESHOLD_OFF) {
+                bleachState = 'NORMAL';
+            }
+            
+            if (acidState === 'NORMAL' && currentPh <= acidConfig.THRESHOLD_ON) {
+                acidState = 'ACIDIFIED';
+            } else if (acidState === 'ACIDIFIED' && currentPh >= acidConfig.THRESHOLD_OFF) {
+                acidState = 'NORMAL';
+            }
+            
+            return {
+                bleachState,
+                acidState,
+                combinedState: `${bleachState}_${acidState}`
+            };
+        }
+
+        function calculateBleachingLevel(envSnapshot, currentLevel, triggerState) {
+            const { temperature } = envSnapshot;
+            
+            const SMOOTHING_FACTOR = 0.05;
+            
+            let targetLevel;
+            
+            if (triggerState.bleachState === 'BLEACHING') {
+                if (temperature >= 34) {
+                    targetLevel = 1;
+                } else {
+                    targetLevel = (temperature - SCHMITT_CONFIG.BLEACHING.THRESHOLD_OFF) / 
+                                  (34 - SCHMITT_CONFIG.BLEACHING.THRESHOLD_OFF);
+                }
+            } else {
+                targetLevel = 0;
+            }
+            
+            const newLevel = currentLevel + (targetLevel - currentLevel) * SMOOTHING_FACTOR;
+            return Math.max(0, Math.min(1, newLevel));
+        }
+
+        function drawWater() {
+            const width = canvas.getBoundingClientRect().width;
+            const height = canvas.getBoundingClientRect().height;
+
+            for (let i = 0; i < 5; i++) {
+                const y = height * 0.1 + i * height * 0.15;
+                const waveOffset = Math.sin(Date.now() / 1000 + i) * 10;
+                
+                ctx.strokeStyle = `rgba(100, 200, 255, ${0.1 - i * 0.015})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                for (let x = 0; x < width; x += 20) {
+                    ctx.lineTo(x, y + Math.sin(x / 50 + Date.now() / 500) * 5 + waveOffset);
+                }
+                ctx.stroke();
+            }
+
+            ctx.globalAlpha = 0.03;
+            for (let i = 0; i < 30; i++) {
+                const x = (Date.now() / 20 + i * 100) % (width + 100) - 50;
+                const y = (Date.now() / 30 + i * 70) % (height + 100) - 50;
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(x, y, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        function drawSeabed() {
+            const width = canvas.getBoundingClientRect().width;
+            const height = canvas.getBoundingClientRect().height;
+            const seabedY = height - 50;
+
+            const gradient = ctx.createLinearGradient(0, seabedY, 0, height);
+            gradient.addColorStop(0, '#8B7355');
+            gradient.addColorStop(0.5, '#6B5344');
+            gradient.addColorStop(1, '#4A3728');
+
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.moveTo(0, seabedY);
+            for (let x = 0; x <= width; x += 30) {
+                ctx.lineTo(x, seabedY + Math.sin(x / 80) * 8);
+            }
+            ctx.lineTo(width, height);
+            ctx.lineTo(0, height);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#5D8A5D';
+            for (let i = 0; i < 20; i++) {
+                const x = (i / 20) * width + Math.random() * 30;
+                const grassHeight = 15 + Math.random() * 25;
+                ctx.beginPath();
+                ctx.moveTo(x, seabedY);
+                ctx.quadraticCurveTo(
+                    x + Math.sin(Date.now() / 300 + i) * 5,
+                    seabedY - grassHeight / 2,
+                    x + Math.sin(Date.now() / 200 + i) * 8,
+                    seabedY - grassHeight
+                );
+                ctx.quadraticCurveTo(
+                    x + Math.sin(Date.now() / 300 + i) * 3,
+                    seabedY - grassHeight / 2,
+                    x + 3,
+                    seabedY
+                );
+                ctx.fill();
+            }
+        }
+
+        function drawLightRays() {
+            const width = canvas.getBoundingClientRect().width;
+            const height = canvas.getBoundingClientRect().height;
+
+            ctx.globalAlpha = 0.05;
+            for (let i = 0; i < 5; i++) {
+                const x = width * (0.1 + i * 0.2);
+                const gradient = ctx.createLinearGradient(x, 0, x + 50, height * 0.7);
+                gradient.addColorStop(0, 'rgba(255, 255, 200, 0.8)');
+                gradient.addColorStop(1, 'rgba(255, 255, 200, 0)');
+
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x + 30, 0);
+                ctx.lineTo(x + 80, height * 0.7);
+                ctx.lineTo(x + 20, height * 0.7);
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        function drawBubbles() {
+            if (!simulationState.bubbles) {
+                simulationState.bubbles = [];
+                for (let i = 0; i < 15; i++) {
+                    simulationState.bubbles.push({
+                        x: Math.random() * canvas.getBoundingClientRect().width,
+                        y: canvas.getBoundingClientRect().height + Math.random() * 200,
+                        size: 2 + Math.random() * 4,
+                        speed: 0.5 + Math.random() * 1
+                    });
+                }
+            }
+
+            simulationState.bubbles.forEach(bubble => {
+                bubble.y -= bubble.speed;
+                bubble.x += Math.sin(bubble.y / 30) * 0.3;
+
+                if (bubble.y < -10) {
+                    bubble.y = canvas.getBoundingClientRect().height + 20;
+                    bubble.x = Math.random() * canvas.getBoundingClientRect().width;
+                }
+
+                ctx.globalAlpha = 0.4;
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(bubble.x, bubble.y, bubble.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            });
+        }
+
+        function draw() {
+            const width = canvas.getBoundingClientRect().width;
+            const height = canvas.getBoundingClientRect().height;
+
+            ctx.clearRect(0, 0, width, height);
+
+            drawLightRays();
+            drawWater();
+            drawSeabed();
+            drawBubbles();
+
+            simulationState.corals.forEach(coral => {
+                coral.draw(ctx, simulationState.bleachingLevel);
+            });
+        }
+
+        function updateStats() {
+            const calcRateEl = document.getElementById('calcRate');
+            const bleachLevelEl = document.getElementById('bleachLevel');
+            const reefHeightEl = document.getElementById('reefHeight');
+            const simTimeEl = document.getElementById('simTime');
+
+            calcRateEl.textContent = simulationState.calcificationRate.toFixed(2);
+            bleachLevelEl.textContent = Math.round(simulationState.bleachingLevel * 100) + '%';
+            reefHeightEl.textContent = simulationState.reefHeight.toFixed(1);
+            simTimeEl.textContent = Math.floor(simulationState.time);
+
+            if (simulationState.bleachingLevel > 0.5) {
+                bleachLevelEl.classList.add('warning');
+            } else {
+                bleachLevelEl.classList.remove('warning');
+            }
+
+            const bleachTriggerEl = document.getElementById('bleachTrigger');
+            const bleachStateEl = document.getElementById('bleachState');
+            if (simulationState.triggerState.bleachState === 'BLEACHING') {
+                bleachTriggerEl.className = 'trigger-item bleaching';
+                bleachStateEl.textContent = '白化中';
+                bleachStateEl.className = 'trigger-value bleaching';
+            } else {
+                bleachTriggerEl.className = 'trigger-item normal';
+                bleachStateEl.textContent = '正常';
+                bleachStateEl.className = 'trigger-value';
+            }
+
+            const acidTriggerEl = document.getElementById('acidTrigger');
+            const acidStateEl = document.getElementById('acidState');
+            if (simulationState.triggerState.acidState === 'ACIDIFIED') {
+                acidTriggerEl.className = 'trigger-item acidified';
+                acidStateEl.textContent = '酸化中';
+                acidStateEl.className = 'trigger-value acidified';
+            } else {
+                acidTriggerEl.className = 'trigger-item normal';
+                acidStateEl.textContent = '正常';
+                acidStateEl.className = 'trigger-value';
+            }
+        }
+
+        function updateSimulationStep(deltaTime) {
+            const timeScale = 0.5;
+            const dt = deltaTime * timeScale;
+
+            const envSnapshot = {
+                temperature: params.temperature,
+                ph: params.ph,
+                carbonate: params.carbonate
+            };
+
+            const newTriggerState = applySchmittTrigger(
+                envSnapshot.temperature,
+                envSnapshot.ph,
+                simulationState.triggerState
+            );
+
+            const newCalcRate = calculateCalcificationRate(envSnapshot);
+            const newBleachLevel = calculateBleachingLevel(
+                envSnapshot, 
+                simulationState.bleachingLevel,
+                newTriggerState
+            );
+
+            simulationState.corals.forEach(coral => {
+                coral.grow(newCalcRate, newBleachLevel, dt);
+            });
+
+            simulationState.calcificationRate = newCalcRate;
+            simulationState.bleachingLevel = newBleachLevel;
+            simulationState.triggerState = newTriggerState;
+            simulationState.lastTemperature = envSnapshot.temperature;
+            simulationState.lastPh = envSnapshot.ph;
+            simulationState.time += dt;
+
+            const avgHeight = simulationState.corals.reduce((sum, c) => sum + c.height, 0) / simulationState.corals.length;
+            simulationState.reefHeight = avgHeight / 10;
+        }
+
+        let lastTime = 0;
+        function animate(timestamp) {
+            const deltaTime = (timestamp - lastTime) / 1000;
+            lastTime = timestamp;
+
+            if (simulationState.running && deltaTime < 0.1) {
+                updateSimulationStep(deltaTime);
+                updateStats();
+            }
+
+            draw();
+            requestAnimationFrame(animate);
+        }
+
+        document.getElementById('temperature').addEventListener('input', (e) => {
+            params.temperature = parseFloat(e.target.value);
+            document.getElementById('tempValue').textContent = params.temperature.toFixed(1) + '°C';
+        });
+
+        document.getElementById('ph').addEventListener('input', (e) => {
+            params.ph = parseFloat(e.target.value);
+            document.getElementById('phValue').textContent = params.ph.toFixed(2);
+        });
+
+        document.getElementById('carbonate').addEventListener('input', (e) => {
+            params.carbonate = parseFloat(e.target.value);
+            document.getElementById('carbonateValue').textContent = params.carbonate + ' μmol/kg';
+        });
+
+        document.getElementById('startBtn').addEventListener('click', () => {
+            simulationState.running = !simulationState.running;
+            document.getElementById('startBtn').textContent = simulationState.running ? '⏸ 暂停' : '▶ 开始模拟';
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            simulationState.running = false;
+            simulationState.time = 0;
+            simulationState.reefHeight = 0;
+            simulationState.bleachingLevel = 0;
+            simulationState.calcificationRate = 0;
+            document.getElementById('startBtn').textContent = '▶ 开始模拟';
+            initCorals();
+            updateStats();
+        });
+
+        function downsampleCorals(corals, targetCount = 15) {
+            if (corals.length <= targetCount) return corals;
+            
+            const step = Math.ceil(corals.length / targetCount);
+            const sampled = [];
+            
+            for (let i = 0; i < corals.length; i += step) {
+                const group = corals.slice(i, i + step);
+                const avgCoral = {
+                    x: group.reduce((sum, c) => sum + c.x, 0) / group.length,
+                    baseY: group[0].baseY,
+                    height: group.reduce((sum, c) => sum + c.height, 0) / group.length,
+                    type: group[0].type,
+                    color: {
+                        r: Math.round(group.reduce((sum, c) => sum + c.color.r, 0) / group.length),
+                        g: Math.round(group.reduce((sum, c) => sum + c.color.g, 0) / group.length),
+                        b: Math.round(group.reduce((sum, c) => sum + c.color.b, 0) / group.length)
+                    },
+                    health: group.reduce((sum, c) => sum + c.health, 0) / group.length
+                };
+                sampled.push(avgCoral);
+            }
+            
+            return sampled;
+        }
+
+        function quantizeValue(value, step = 5) {
+            return Math.round(value / step) * step;
+        }
+
+        function compressReefData(corals, time, reefHeight) {
+            const isLongSimulation = time > 500;
+            const targetCount = isLongSimulation ? 10 : 15;
+            
+            const sampledCorals = downsampleCorals(corals, targetCount);
+            
+            const compressedCorals = sampledCorals.map(c => ({
+                x: quantizeValue(c.x, 10),
+                h: quantizeValue(c.height, 2),
+                c: `${c.color.r},${c.color.g},${c.color.b}`,
+                he: c.health.toFixed(2)
+            }));
+            
+            return {
+                cs: compressedCorals,
+                t: Math.round(time),
+                rh: reefHeight.toFixed(1),
+                c: isLongSimulation ? 1 : 0
+            };
+        }
+
+        function decompressReefData(compressedData) {
+            const { cs, t, rh, c } = compressedData;
+            
+            const expandedCorals = cs.map((coral, i) => {
+                const [r, g, b] = coral.c.split(',').map(Number);
+                return {
+                    x: coral.x + (Math.random() - 0.5) * 20,
+                    baseY: canvas.getBoundingClientRect().height - 50,
+                    height: coral.h,
+                    type: i % 3,
+                    color: { r, g, b },
+                    health: parseFloat(coral.he)
+                };
+            });
+            
+            if (c === 1 && expandedCorals.length < 20) {
+                const extraCorals = [];
+                for (let i = 0; i < 10; i++) {
+                    const template = expandedCorals[i % expandedCorals.length];
+                    extraCorals.push({
+                        x: template.x + (Math.random() - 0.5) * 40,
+                        baseY: template.baseY,
+                        height: template.height * (0.8 + Math.random() * 0.4),
+                        type: Math.floor(Math.random() * 3),
+                        color: {
+                            r: Math.max(0, Math.min(255, template.color.r + (Math.random() - 0.5) * 30)),
+                            g: Math.max(0, Math.min(255, template.color.g + (Math.random() - 0.5) * 30)),
+                            b: Math.max(0, Math.min(255, template.color.b + (Math.random() - 0.5) * 30))
+                        },
+                        health: Math.max(0.1, Math.min(1, template.health + (Math.random() - 0.5) * 0.2))
+                    });
+                }
+                expandedCorals.push(...extraCorals);
+            }
+            
+            return {
+                corals: expandedCorals,
+                time: t,
+                reefHeight: parseFloat(rh)
+            };
+        }
+
+        async function saveSnapshot() {
+            const name = document.getElementById('snapshotName').value.trim();
+            if (!name) {
+                alert('请输入快照名称');
+                return;
+            }
+
+            const compressedData = compressReefData(
+                simulationState.corals.map(c => ({
+                    x: c.x,
+                    baseY: c.baseY,
+                    height: c.height,
+                    type: c.type,
+                    color: c.color,
+                    health: c.health
+                })),
+                simulationState.time,
+                simulationState.reefHeight
+            );
+
+            try {
+                const response = await fetch('/api/snapshots', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name,
+                        temperature: params.temperature,
+                        ph: params.ph,
+                        carbonate: params.carbonate,
+                        reef_data: compressedData,
+                        compressed: true
+                    })
+                });
+                const result = await response.json();
+                alert(result.message);
+                document.getElementById('snapshotName').value = '';
+                loadSnapshots();
+            } catch (error) {
+                console.error('保存快照失败:', error);
+            }
+        }
+
+        async function loadSnapshots() {
+            try {
+                const response = await fetch('/api/snapshots');
+                const snapshots = await response.json();
+                const listEl = document.getElementById('snapshotList');
+                listEl.innerHTML = '';
+
+                snapshots.forEach(snap => {
+                    const item = document.createElement('div');
+                    item.className = 'snapshot-item';
+                    item.innerHTML = `
+                        <div class="snapshot-info">
+                            <div class="snapshot-name">${snap.name}</div>
+                            <div class="snapshot-time">${new Date(snap.created_at).toLocaleString('zh-CN')}</div>
+                        </div>
+                        <button class="delete-snapshot" data-id="${snap.id}">×</button>
+                    `;
+
+                    item.addEventListener('click', (e) => {
+                        if (!e.target.classList.contains('delete-snapshot')) {
+                            loadSnapshot(snap);
+                        }
+                    });
+
+                    item.querySelector('.delete-snapshot').addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        deleteSnapshot(snap.id);
+                    });
+
+                    listEl.appendChild(item);
+                });
+            } catch (error) {
+                console.error('加载快照失败:', error);
+            }
+        }
+
+        function loadSnapshot(snap) {
+            params.temperature = snap.temperature;
+            params.ph = snap.ph;
+            params.carbonate = snap.carbonate;
+
+            document.getElementById('temperature').value = snap.temperature;
+            document.getElementById('ph').value = snap.ph;
+            document.getElementById('carbonate').value = snap.carbonate;
+            document.getElementById('tempValue').textContent = snap.temperature.toFixed(1) + '°C';
+            document.getElementById('phValue').textContent = snap.ph.toFixed(2);
+            document.getElementById('carbonateValue').textContent = snap.carbonate + ' μmol/kg';
+
+            const rawReefData = typeof snap.reef_data === 'string' ? JSON.parse(snap.reef_data) : snap.reef_data;
+            
+            let reefData;
+            if (rawReefData.cs !== undefined) {
+                reefData = decompressReefData(rawReefData);
+            } else {
+                reefData = rawReefData;
+            }
+            
+            simulationState.time = reefData.time;
+            simulationState.reefHeight = reefData.reefHeight;
+
+            simulationState.corals = reefData.corals.map(c => {
+                const coral = new Coral(c.x, c.baseY, c.type);
+                coral.height = c.height;
+                coral.color = c.color;
+                coral.health = c.health;
+                return coral;
+            });
+
+            const envSnapshot = {
+                temperature: params.temperature,
+                ph: params.ph,
+                carbonate: params.carbonate
+            };
+            simulationState.calcificationRate = calculateCalcificationRate(envSnapshot);
+            simulationState.bleachingLevel = calculateBleachingLevel(envSnapshot, simulationState.bleachingLevel);
+            updateStats();
+        }
+
+        async function deleteSnapshot(id) {
+            if (!confirm('确定要删除此快照吗？')) return;
+            try {
+                await fetch(`/api/snapshots/${id}`, { method: 'DELETE' });
+                loadSnapshots();
+            } catch (error) {
+                console.error('删除快照失败:', error);
+            }
+        }
+
+        document.getElementById('saveSnapshot').addEventListener('click', saveSnapshot);
+
+        initCorals();
+        loadSnapshots();
+        requestAnimationFrame(animate);
+    </script>
+</body>
+</html>
